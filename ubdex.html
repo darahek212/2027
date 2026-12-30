@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 → 2027</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-center: #0f1724;
+      --bg-edge: #06090f;
+      --cyan: #38f2ff;
+      --coral: #ff6f7d;
+      --gold: #ffd26a;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, #090e17 55%, var(--bg-edge) 100%);
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Ambient lighting vignette */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 45% 32% at 48% 50%, rgba(56, 242, 255, 0.055) 0%, transparent 70%),
+        radial-gradient(ellipse 35% 28% at 72% 50%, rgba(255, 111, 125, 0.05) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 25% at 52% 50%, rgba(255, 210, 106, 0.04) 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    /* Subtle synchronized lightning flash overlay */
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 72% 50%, rgba(125, 211, 252, 0.28) 0%, rgba(30, 136, 229, 0.1) 28%, transparent 56%);
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.06s ease-out;
+    }
+
+    /* Dedicated Full-Viewport Lightning Canvas */
+    #lightningCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Stage Wrapper */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1520px;
+      height: clamp(320px, 64vh, 620px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* Canvas for Dissolving & Ambient Light Particles */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Center Horizontal Row: 2026 | SVG Arrow | 2027 */
+    .centerpiece {
+      position: relative;
+      z-index: 3;
+      width: 97%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(0.6rem, 2vw, 2.1rem);
+      padding: 0 0.5rem;
+    }
+
+    /* Typography Base */
+    .year-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: clamp(3.3rem, 11.2vw, 10.6rem);
+      line-height: 1;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    /* 2026 Frosted Silver / Glass 3D Metallic */
+    .year-2026 {
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.65));
+    }
+
+    .year-2026 .digit {
+      position: relative;
+      display: inline-block;
+      color: transparent;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 28%, #5b6b80 54%, #94a3b8 78%, #e2e8f0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1.5px rgba(226, 232, 240, 0.45);
+      will-change: transform, opacity, filter;
+    }
+
+    .year-2026 .digit::after {
+      content: attr(data-char);
+      position: absolute;
+      inset: 0;
+      color: transparent;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.72) 48%, transparent 68%);
+      background-size: 240% 100%;
+      background-position: var(--shimmer-pos, -120%) 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
+
+    /* Center SVG Neon Arrow Container */
+    .arrow-container {
+      position: relative;
+      width: clamp(115px, 26vw, 360px);
+      height: clamp(82px, 16vw, 185px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .neon-arrow-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Pulse glow animation for SVG arrow */
+    .arrow-pulse {
+      animation: arrowPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(56, 242, 255, 0.35)); }
+      50% { filter: drop-shadow(0 0 14px rgba(255, 210, 106, 0.55)); }
+    }
+
+    /* 2027 Bold 3D Metallic Per-Digit Styling */
+    .year-2027 {
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.7));
+    }
+
+    .year-2027 .digit {
+      position: relative;
+      display: inline-block;
+      color: transparent;
+      will-change: transform, opacity, filter;
+    }
+
+    /* Digit '2' (first): Rich Metallic Gold */
+    .digit-gold-rich {
+      background: linear-gradient(180deg, #fff4cc 0%, #f4c35e 30%, #b88228 56%, #eab349 82%, #ffefc2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1.5px rgba(255, 232, 163, 0.45);
+      filter: drop-shadow(0 0 12px rgba(244, 195, 94, 0.35));
+    }
+
+    /* Digit '0': Metallic Coral-Red */
+    .digit-coral {
+      background: linear-gradient(180deg, #ffd4d1 0%, #f07872 30%, #9e3836 56%, #e0635d 82%, #ffc4c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1.5px rgba(255, 200, 196, 0.42);
+      filter: drop-shadow(0 0 12px rgba(240, 120, 114, 0.38));
+    }
+
+    /* Digit '2' (second): Metallic Coral-Red with Crisp Cyan Rim Highlight */
+    .digit-coral-cyan {
+      background: linear-gradient(180deg, #ffd4d1 0%, #f07872 30%, #9e3836 56%, #e0635d 82%, #ffc4c0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1.6px rgba(56, 242, 255, 0.72);
+      filter: drop-shadow(0 0 12px rgba(240, 120, 114, 0.35)) drop-shadow(0 0 6px rgba(56, 242, 255, 0.42));
+    }
+
+    /* Digit '7': Metallic Gold with Subtle Cyan Rim Highlight */
+    .digit-gold-cyan {
+      background: linear-gradient(180deg, #fff4cc 0%, #f4c35e 30%, #b88228 56%, #eab349 82%, #ffefc2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1.5px rgba(56, 242, 255, 0.55);
+      filter: drop-shadow(0 0 12px rgba(244, 195, 94, 0.35)) drop-shadow(0 0 5px rgba(56, 242, 255, 0.32));
+    }
+
+    /* Shimmer sweep on 2027 */
+    .year-2027 .digit::after {
+      content: attr(data-char);
+      position: absolute;
+      inset: 0;
+      color: transparent;
+      background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.9) 50%, transparent 72%);
+      background-size: 250% 100%;
+      background-position: var(--sweep-pos, -150%) 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
+
+    /* Bottom Signature Typewriter: 'by oski' */
+    .signature-wrap {
+      position: fixed;
+      bottom: clamp(4.1rem, 9vh, 5.2rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+      letter-spacing: 0.14em;
+      color: rgba(226, 232, 240, 0.85);
+      animation: softBlink 2.4s ease-in-out infinite;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      margin-left: 2px;
+      color: var(--cyan);
+      font-weight: 500;
+      text-shadow: 0 0 8px rgba(56, 242, 255, 0.85);
+      animation: cursorBlink 0.72s steps(1, end) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes softBlink {
+      0%, 100% {
+        opacity: 0.92;
+        text-shadow: 0 0 8px rgba(56, 242, 255, 0.35), 0 0 14px rgba(255, 210, 106, 0.15);
+      }
+      50% {
+        opacity: 0.45;
+        text-shadow: 0 0 3px rgba(56, 242, 255, 0.12);
+      }
+    }
+
+    /* Subtle Dark-Glass Interactive Controls */
+    .controls-dock {
+      position: fixed;
+      bottom: clamp(0.9rem, 2.8vh, 1.6rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.5rem;
+      background: rgba(11, 17, 28, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 9999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .ctrl-btn.active {
+      color: var(--cyan);
+      background: rgba(56, 242, 255, 0.1);
+      border-color: rgba(56, 242, 255, 0.28);
+    }
+
+    .ctrl-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      padding: 0 0.55rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Timeline progress strip */
+    .timeline-track {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.04);
+      z-index: 10;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold), var(--coral));
+      box-shadow: 0 0 8px rgba(56, 242, 255, 0.55);
+    }
+
+    @media (max-width: 640px) {
+      .ctrl-btn {
+        padding: 0.38rem 0.65rem;
+        font-size: 0.7rem;
+      }
+      .signature-wrap {
+        bottom: 4.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <!-- Dedicated Electric Lightning Canvas & Flash Layer -->
+  <canvas id="lightningCanvas" aria-hidden="true"></canvas>
+  <div class="lightning-flash" id="lightningFlash" aria-hidden="true"></div>
+
+  <!-- Main Animation Stage -->
+  <main class="stage-wrapper" id="stage">
+    <!-- Canvas for Dissolving Particles & Ambient Dust -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Horizontal 2026 → 2027 Layout -->
+    <div class="centerpiece">
+      <!-- Left: 2026 Frosted Silver/Glass -->
+      <div class="year-group year-2026" id="year2026" aria-label="2026">
+        <span class="digit" data-char="2" id="d26-0">2</span>
+        <span class="digit" data-char="0" id="d26-1">0</span>
+        <span class="digit" data-char="2" id="d26-2">2</span>
+        <span class="digit" data-char="6" id="d26-3">6</span>
+      </div>
+
+      <!-- Center: Exact Reference Horizontal Right-Pointing Neon SVG Arrow -->
+      <div class="arrow-container arrow-pulse" id="arrowContainer" aria-hidden="true">
+        <svg class="neon-arrow-svg" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Soft Neon Glow Filter -->
+            <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur1" />
+              <feGaussianBlur stdDeviation="7.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="glowCoral" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="blur1" />
+              <feGaussianBlur stdDeviation="7.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="glowGold" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.8" result="blur1" />
+              <feGaussianBlur stdDeviation="6.5" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <!-- Linear Gradients -->
+            <linearGradient id="gradCyan" x1="0" y1="60" x2="245" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38f2ff" stop-opacity="0" />
+              <stop offset="28%" stop-color="#38f2ff" stop-opacity="0.95" />
+              <stop offset="85%" stop-color="#8cf8ff" stop-opacity="1" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="gradCoral" x1="0" y1="60" x2="245" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ff6f7d" stop-opacity="0" />
+              <stop offset="28%" stop-color="#ff6f7d" stop-opacity="0.95" />
+              <stop offset="85%" stop-color="#ff9ea8" stop-opacity="1" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+            </linearGradient>
+
+            <linearGradient id="gradGold" x1="0" y1="60" x2="245" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffd26a" stop-opacity="0" />
+              <stop offset="30%" stop-color="#ffd26a" stop-opacity="1" />
+              <stop offset="88%" stop-color="#ffeaad" stop-opacity="1" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+            </linearGradient>
+          </defs>
+
+          <!-- Top Curved Stream (Cyan) -->
+          <path
+            id="pathTopOuter"
+            d="M 4 28 C 68 38, 128 45, 206 45"
+            stroke="url(#gradCyan)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            filter="url(#glowCyan)"
+          />
+          <path
+            id="pathTopInner"
+            d="M 16 42 C 74 48, 134 52, 218 52"
+            stroke="url(#gradCyan)"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity="0.85"
+            filter="url(#glowCyan)"
+          />
+
+          <!-- Bottom Curved Stream (Coral-Pink) -->
+          <path
+            id="pathBottomOuter"
+            d="M 4 92 C 68 82, 128 75, 206 75"
+            stroke="url(#gradCoral)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            filter="url(#glowCoral)"
+          />
+          <path
+            id="pathBottomInner"
+            d="M 16 78 C 74 72, 134 68, 218 68"
+            stroke="url(#gradCoral)"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            opacity="0.85"
+            filter="url(#glowCoral)"
+          />
+
+          <!-- Center Horizontal Core Beam (Warm Gold) -->
+          <path
+            id="pathCenterCore"
+            d="M 8 60 L 238 60"
+            stroke="url(#gradGold)"
+            stroke-width="3.6"
+            stroke-linecap="round"
+            filter="url(#glowGold)"
+          />
+
+          <!-- Upper Chevron Wing (Cyan) -->
+          <path
+            id="chevronTop"
+            d="M 186 22 L 244 60"
+            stroke="#38f2ff"
+            stroke-width="4.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            filter="url(#glowCyan)"
+          />
+          <!-- Crisp inner highlight for Upper Chevron -->
+          <path
+            id="chevronTopCore"
+            d="M 186 22 L 244 60"
+            stroke="#e0fdff"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+
+          <!-- Lower Chevron Wing (Coral-Pink) -->
+          <path
+            id="chevronBottom"
+            d="M 186 98 L 244 60"
+            stroke="#ff6f7d"
+            stroke-width="4.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            filter="url(#glowCoral)"
+          />
+          <!-- Crisp inner highlight for Lower Chevron -->
+          <path
+            id="chevronBottomCore"
+            d="M 186 98 L 244 60"
+            stroke="#ffe6e9"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Right: 2027 Metallic Per-Digit Styling -->
+      <div class="year-group year-2027" id="year2027" aria-label="2027">
+        <span class="digit digit-gold-rich" data-char="2" id="d27-0">2</span>
+        <span class="digit digit-coral" data-char="0" id="d27-1">0</span>
+        <span class="digit digit-coral-cyan" data-char="2" id="d27-2">2</span>
+        <span class="digit digit-gold-cyan" data-char="7" id="d27-3">7</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Blinking Typewriter Signature -->
+  <div class="signature-wrap" aria-label="by oski">
+    <span id="typewriterText"></span><span class="typing-cursor">|</span>
+  </div>
+
+  <!-- Minimal Dark-Glass Controls -->
+  <nav class="controls-dock" aria-label="Animation Controls">
+    <button class="ctrl-btn" id="btnReplay" title="Replay Animation">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+      <span>Replay</span>
+    </button>
+
+    <div class="ctrl-divider"></div>
+
+    <button class="ctrl-btn" id="btnPlayPause" title="Play or Pause">
+      <svg id="iconPause" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="4" width="4" height="16" rx="1" />
+        <rect x="14" y="4" width="4" height="16" rx="1" />
+      </svg>
+      <svg id="iconPlay" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="6 4 20 12 6 20 6 4" />
+      </svg>
+      <span id="labelPlayPause">Pause</span>
+    </button>
+
+    <div class="ctrl-divider"></div>
+
+    <button class="ctrl-btn active" id="btnParticles" title="Toggle Particles">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+      </svg>
+      <span>Particles</span>
+    </button>
+
+    <div class="ctrl-divider"></div>
+
+    <span class="timer-display" id="timerDisplay">00s / 30s</span>
+  </nav>
+
+  <!-- Subtle Timeline Progress Strip -->
+  <div class="timeline-track">
+    <div class="timeline-fill" id="timelineFill"></div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const canvas = document.getElementById('fxCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const lightningCanvas = document.getElementById('lightningCanvas');
+      const lCtx = lightningCanvas.getContext('2d');
+      const lightningFlash = document.getElementById('lightningFlash');
+
+      const year2026El = document.getElementById('year2026');
+      const year2027El = document.getElementById('year2027');
+      const arrowContainer = document.getElementById('arrowContainer');
+      const timelineFill = document.getElementById('timelineFill');
+
+      const digits26 = [0, 1, 2, 3].map((i) => document.getElementById(`d26-${i}`));
+      const digits27 = [0, 1, 2, 3].map((i) => document.getElementById(`d27-${i}`));
+
+      // SVG Paths for stroke-dashoffset drawing animation
+      const svgPaths = {
+        topOuter: document.getElementById('pathTopOuter'),
+        topInner: document.getElementById('pathTopInner'),
+        bottomOuter: document.getElementById('pathBottomOuter'),
+        bottomInner: document.getElementById('pathBottomInner'),
+        centerCore: document.getElementById('pathCenterCore'),
+        chevronTop: document.getElementById('chevronTop'),
+        chevronTopCore: document.getElementById('chevronTopCore'),
+        chevronBottom: document.getElementById('chevronBottom'),
+        chevronBottomCore: document.getElementById('chevronBottomCore'),
+      };
+
+      // Store path lengths once
+      const pathLengths = {};
+      Object.entries(svgPaths).forEach(([key, el]) => {
+        const len = el.getTotalLength();
+        pathLengths[key] = len;
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+      });
+
+      // Controls
+      const btnReplay = document.getElementById('btnReplay');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnParticles = document.getElementById('btnParticles');
+      const iconPause = document.getElementById('iconPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const labelPlayPause = document.getElementById('labelPlayPause');
+      const timerDisplay = document.getElementById('timerDisplay');
+
+      // Typewriter state ('by oski')
+      const typewriterEl = document.getElementById('typewriterText');
+      const SIGNATURE = 'BY OSKI - Perbanyaklah Amal Kebaikan Sebanyak Mungkin dan Jangan Pernah Menyesali Kebaikanmu,Sesali Kesalahan yang Telah Kau Ulangi Tanpa Henti itu.!';
+      let twIndex = 0;
+      let twDeleting = false;
+      let twTimer = 0;
+
+      function updateTypewriter(dt) {
+        twTimer -= dt;
+        if (twTimer > 0) return;
+
+        if (!twDeleting) {
+          twIndex++;
+          typewriterEl.textContent = SIGNATURE.slice(0, twIndex);
+          if (twIndex >= SIGNATURE.length) {
+            twDeleting = true;
+            twTimer = 2.2; // Pause when fully typed
+          } else {
+            twTimer = 0.14; // Typing speed
+          }
+        } else {
+          twIndex--;
+          typewriterEl.textContent = SIGNATURE.slice(0, twIndex);
+          if (twIndex <= 0) {
+            twDeleting = false;
+            twTimer = 0.55; // Pause before retyping
+          } else {
+            twTimer = 0.08; // Deleting speed
+          }
+        }
+      }
+
+      // Animation timeline config (seconds)
+      const LOOP_DURATION = 30.0;
+      let elapsed = 0;
+      let lastTime = 0;
+      let isPlaying = true;
+      let showParticles = true;
+
+      // Helper math functions
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeOutBack = (t) => {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      // Particle & lightning state
+      const COLORS = ['#38f2ff', '#ffd26a', '#ff6f7d'];
+      let width = 0;
+      let height = 0;
+      let lWidth = 0;
+      let lHeight = 0;
+      let ambientParticles = [];
+      let streamParticles = [];
+      let lightningBolts = [];
+      let flashAlpha = 0;
+      let nextBoltTimer = 0.55;
+      let d26RightEdge = { x: 0, y: 0 };
+      let arrowTipCanvas = { x: 0, y: 0 };
+
+      function resize() {
+        const stageRect = stage.getBoundingClientRect();
+        width = stageRect.width || window.innerWidth;
+        height = stageRect.height || window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+
+        lWidth = window.innerWidth;
+        lHeight = window.innerHeight;
+        lightningCanvas.width = lWidth;
+        lightningCanvas.height = lHeight;
+
+        const r26 = year2026El.getBoundingClientRect();
+        const rArrow = arrowContainer.getBoundingClientRect();
+        d26RightEdge = {
+          x: r26.right - stageRect.left,
+          y: r26.top + r26.height * 0.5 - stageRect.top,
+        };
+        arrowTipCanvas = {
+          x: rArrow.right - stageRect.left,
+          y: rArrow.top + rArrow.height * 0.5 - stageRect.top,
+        };
+      }
+
+      // Generate jagged recursive lightning segment path
+      function createBoltSegments(x1, y1, x2, y2, displacement, depth) {
+        if (depth <= 0) {
+          return [{ x1, y1, x2, y2 }];
+        }
+        const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displacement;
+        const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displacement;
+        const left = createBoltSegments(x1, y1, midX, midY, displacement * 0.52, depth - 1);
+        const right = createBoltSegments(midX, midY, x2, y2, displacement * 0.52, depth - 1);
+        return left.concat(right);
+      }
+
+      // Spawn realistic electric-blue lightning arcs that wrap around each individual digit of '2027' and jump between them
+      function spawnLightningStrike() {
+        const yearRect = year2027El.getBoundingClientRect();
+        if (!yearRect.width || !yearRect.height) return;
+
+        // Realistic icy electric-blue palette
+        const outerHalos = ['#1e88e5', '#00bfff', '#4fc3f7'];
+        const mainHalo = outerHalos[Math.floor(Math.random() * outerHalos.length)];
+        const midGlow = '#7dd3fc';
+        const coreWhite = '#e0f7ff';
+
+        // Pick one of the 4 individual digits ('2', '0', '2', '7')
+        const idx = Math.floor(Math.random() * digits27.length);
+        const digitEl = digits27[idx];
+        const rect = digitEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const padX = Math.max(4, rect.width * 0.08);
+        const padY = Math.max(5, rect.height * 0.07);
+        const left = rect.left - padX;
+        const right = rect.right + padX;
+        const top = rect.top - padY;
+        const bottom = rect.bottom + padY;
+
+        const mode = Math.random();
+        let mainSegments = [];
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+
+        if (mode < 0.55) {
+          // Mode 1: Tight arc hugging the edges/contour of a single digit
+          const corners = [
+            { x: left, y: top },
+            { x: right, y: top },
+            { x: right, y: bottom },
+            { x: left, y: bottom },
+          ];
+          const e1 = Math.floor(Math.random() * 4);
+          const cStart = corners[e1];
+          const cMid = corners[(e1 + 1) % 4];
+          const cEnd = corners[(e1 + 2) % 4];
+
+          const t1 = Math.random() * 0.35;
+          const x1 = lerp(cStart.x, cMid.x, t1);
+          const y1 = lerp(cStart.y, cMid.y, t1);
+
+          if (Math.random() < 0.7) {
+            const t2 = 0.25 + Math.random() * 0.65;
+            const x2 = lerp(cMid.x, cEnd.x, t2);
+            const y2 = lerp(cMid.y, cEnd.y, t2);
+            mainSegments = createBoltSegments(x1, y1, cMid.x, cMid.y, 11, 3)
+              .concat(createBoltSegments(cMid.x, cMid.y, x2, y2, 11, 3));
+          } else {
+            const t2 = 0.65 + Math.random() * 0.35;
+            const x2 = lerp(cStart.x, cMid.x, t2);
+            const y2 = lerp(cStart.y, cMid.y, t2);
+            mainSegments = createBoltSegments(x1, y1, x2, y2, 13, 3);
+          }
+        } else if (mode < 0.85 && idx < digits27.length - 1) {
+          // Mode 2: Electric arc jumping directly between two adjacent digits of '2027'
+          const nextRect = digits27[idx + 1].getBoundingClientRect();
+          const x1 = rect.right - rect.width * 0.12;
+          const y1 = rect.top + rect.height * (0.2 + Math.random() * 0.6);
+          const x2 = nextRect.left + nextRect.width * 0.12;
+          const y2 = nextRect.top + nextRect.height * (0.2 + Math.random() * 0.6);
+          mainSegments = createBoltSegments(x1, y1, x2, y2, 14, 3);
+        } else {
+          // Mode 3: Diagonal discharge snapping across the face of the digit itself
+          const x1 = rect.left + rect.width * (0.15 + Math.random() * 0.7);
+          const y1 = rect.top + rect.height * (0.1 + Math.random() * 0.3);
+          const x2 = rect.left + rect.width * (0.15 + Math.random() * 0.7);
+          const y2 = rect.top + rect.height * (0.6 + Math.random() * 0.35);
+          mainSegments = createBoltSegments(x1, y1, x2, y2, 12, 3);
+        }
+
+        const branches = [];
+        const branchCount = 1 + Math.floor(Math.random() * 3);
+
+        for (let i = 0; i < branchCount; i++) {
+          const anchor = mainSegments[Math.floor(Math.random() * mainSegments.length)];
+          if (!anchor) continue;
+          const outwardAngle = Math.atan2(anchor.y1 - cy, anchor.x1 - cx) + (Math.random() - 0.5) * 1.1;
+          const len = Math.max(10, rect.height * (0.12 + Math.random() * 0.2));
+          const bx = anchor.x1 + Math.cos(outwardAngle) * len;
+          const by = anchor.y1 + Math.sin(outwardAngle) * len;
+          branches.push({
+            segments: createBoltSegments(anchor.x1, anchor.y1, bx, by, 8, 2),
+            glow: outerHalos[Math.floor(Math.random() * outerHalos.length)],
+            core: coreWhite,
+          });
+        }
+
+        lightningBolts.push({
+          mainSegments,
+          branches,
+          halo: mainHalo,
+          midGlow,
+          core: coreWhite,
+          life: 1,
+          decay: 2.5 + Math.random() * 1.6,
+        });
+
+        // Localized subtle blue ambient flash synced with the active digit
+        const fx = (cx / lWidth) * 100;
+        const fy = (cy / lHeight) * 100;
+        lightningFlash.style.background = `radial-gradient(circle at ${fx.toFixed(1)}% ${fy.toFixed(1)}%, rgba(224, 247, 255, 0.22) 0%, rgba(0, 191, 255, 0.1) 16%, rgba(30, 136, 229, 0.03) 32%, transparent 50%)`;
+        flashAlpha = 0.5;
+      }
+
+      function drawLightningPath(segments, color, lineWidth, blur, alpha) {
+        if (!segments.length) return;
+        lCtx.save();
+        lCtx.globalAlpha = alpha;
+        lCtx.strokeStyle = color;
+        lCtx.lineWidth = lineWidth;
+        lCtx.lineCap = 'round';
+        lCtx.lineJoin = 'round';
+        lCtx.shadowColor = color;
+        lCtx.shadowBlur = blur;
+        lCtx.beginPath();
+        lCtx.moveTo(segments[0].x1, segments[0].y1);
+        for (let i = 0; i < segments.length; i++) {
+          lCtx.lineTo(segments[i].x2, segments[i].y2);
+        }
+        lCtx.stroke();
+        lCtx.restore();
+      }
+
+      function updateAndRenderLightning(dt) {
+        lCtx.clearRect(0, 0, lWidth, lHeight);
+
+        if (isPlaying) {
+          nextBoltTimer -= dt;
+          if (nextBoltTimer <= 0 && elapsed >= 2.6 && elapsed <= 29.2) {
+            // Intensity progression over the 30-second cycle with multi-digit simultaneous sparks
+            const intensity = elapsed < 8 ? 0.65 : elapsed < 22 ? 1.15 : 0.75;
+            const burst = Math.random() < 0.65 * intensity ? 2 : 1;
+            for (let k = 0; k < burst; k++) {
+              spawnLightningStrike();
+            }
+            nextBoltTimer = 0.11 + Math.random() * (0.22 / intensity);
+          }
+          flashAlpha = Math.max(0, flashAlpha - dt * 3.8);
+        }
+
+        lightningFlash.style.opacity = flashAlpha.toFixed(3);
+
+        for (let i = lightningBolts.length - 1; i >= 0; i--) {
+          const bolt = lightningBolts[i];
+          if (isPlaying) {
+            bolt.life -= dt * bolt.decay;
+          }
+          if (bolt.life <= 0) {
+            lightningBolts.splice(i, 1);
+            continue;
+          }
+
+          // Realistic high-frequency flicker / afterglow decay
+          const flicker = bolt.life > 0.72 ? 1 : Math.random() > 0.28 ? bolt.life : bolt.life * 0.25;
+
+          // Multi-layer realistic lightning: deep blue outer halo -> icy cyan mid glow -> sharp white core
+          drawLightningPath(bolt.mainSegments, bolt.halo, 6.2, 22, flicker * 0.55);
+          drawLightningPath(bolt.mainSegments, bolt.midGlow, 2.8, 12, flicker * 0.85);
+          drawLightningPath(bolt.mainSegments, bolt.core, 1.3, 4, flicker);
+
+          // Fine forked sub-branches
+          for (let b = 0; b < bolt.branches.length; b++) {
+            const br = bolt.branches[b];
+            drawLightningPath(br.segments, br.glow, 3.0, 12, flicker * 0.45);
+            drawLightningPath(br.segments, br.core, 0.85, 3, flicker * 0.8);
+          }
+        }
+      }
+
+      function initAmbientParticles() {
+        ambientParticles = [];
+        const count = width < 640 ? 28 : 56;
+        for (let i = 0; i < count; i++) {
+          ambientParticles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.7 + 0.5,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.5) * 8 - 3,
+            alpha: Math.random() * 0.42 + 0.1,
+            color: COLORS[Math.floor(Math.random() * 3)],
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+      }
+
+      function spawnStreamParticle(burst = false) {
+        const ySpread = burst ? 52 : 34;
+        const color = COLORS[Math.floor(Math.random() * 3)];
+        streamParticles.push({
+          x: d26RightEdge.x + (Math.random() - 0.5) * 26,
+          y: d26RightEdge.y + (Math.random() - 0.5) * ySpread,
+          t: Math.random() * 0.08,
+          speed: (Math.random() * 0.55 + 0.6) * (burst ? 1.15 : 0.9),
+          curveAmp: (Math.random() - 0.5) * (burst ? 72 : 46),
+          size: Math.random() * 2.5 + 1.0,
+          color,
+        });
+      }
+
+      function setPathProgress(key, prog) {
+        const len = pathLengths[key];
+        svgPaths[key].style.strokeDashoffset = `${len * (1 - clamp(prog, 0, 1))}`;
+      }
+
+      function updateScene(t) {
+        // Fade out cleanly right before 30s loop reset
+        const loopFadeOut = 1 - easeInOutCubic(clamp((t - 28.8) / 1.2, 0, 1));
+
+        // 1. 2026 Fade in & repeating subtle shimmer & right-side dissolve
+        const fadeIn26 = easeOutCubic(clamp(t / 1.1, 0, 1));
+        const shimmerCycle26 = (t * 0.32) % 1;
+        const shimmer26 = lerp(-120, 220, shimmerCycle26);
+        const dissolve = clamp((t - 1.4) / 2.2, 0, 1);
+
+        digits26.forEach((el, idx) => {
+          el.style.setProperty('--shimmer-pos', `${shimmer26}%`);
+          if (idx <= 1) {
+            el.style.opacity = fadeIn26;
+            el.style.transform = `translateY(${lerp(18, 0, fadeIn26)}px)`;
+            el.style.filter = 'none';
+          } else {
+            const factor = idx === 3 ? 1 : 0.52;
+            const dProg = clamp(dissolve * factor, 0, 1);
+            el.style.opacity = fadeIn26 * lerp(1, idx === 3 ? 0.45 : 0.75, dProg);
+            el.style.transform = `translateY(${lerp(18, 0, fadeIn26)}px) translateX(${dProg * (idx === 3 ? 7 : 2.5)}px)`;
+            el.style.filter = dProg > 0.05 ? `blur(${dProg * (idx === 3 ? 2.1 : 0.8)}px)` : 'none';
+          }
+        });
+
+        // 2. Horizontal SVG Neon Arrow Drawing (1.3 -> 3.4s, then stays glowing)
+        const streamProg = easeInOutCubic(clamp((t - 1.3) / 1.6, 0, 1));
+        const chevronProg = easeOutCubic(clamp((t - 2.35) / 0.9, 0, 1));
+
+        setPathProgress('topOuter', streamProg);
+        setPathProgress('topInner', streamProg);
+        setPathProgress('bottomOuter', streamProg);
+        setPathProgress('bottomInner', streamProg);
+        setPathProgress('centerCore', streamProg);
+
+        setPathProgress('chevronTop', chevronProg);
+        setPathProgress('chevronTopCore', chevronProg);
+        setPathProgress('chevronBottom', chevronProg);
+        setPathProgress('chevronBottomCore', chevronProg);
+
+        arrowContainer.style.opacity = loopFadeOut;
+
+        // 3. 2027 Pop-in & continuous subtle metallic shimmer sweep across 30s
+        const reveal27Base = clamp((t - 2.6) / 1.1, 0, 1);
+        const sweepCycle27 = ((Math.max(0, t - 3.2)) * 0.28) % 1;
+        const sweep27 = lerp(-150, 240, sweepCycle27);
+
+        digits27.forEach((el, idx) => {
+          const stagger = idx * 0.085;
+          const p = clamp((reveal27Base - stagger) / (1 - stagger * 0.5), 0, 1);
+          const scale = p === 0 ? 0.78 : lerp(0.78, 1, easeOutBack(p));
+          el.style.opacity = easeOutCubic(p);
+          el.style.transform = `scale(${scale}) translateY(${lerp(18, 0, easeOutCubic(p))}px)`;
+          el.style.setProperty('--sweep-pos', `${sweep27}%`);
+        });
+
+        year2026El.style.opacity = loopFadeOut;
+        year2027El.style.opacity = loopFadeOut;
+
+        timelineFill.style.width = `${(t / LOOP_DURATION) * 100}%`;
+        const sec = String(Math.min(30, Math.floor(t))).padStart(2, '0');
+        timerDisplay.textContent = `${sec}s / 30s`;
+      }
+
+      function render(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        // Always update looping 'by oski' typewriter smoothly
+        updateTypewriter(dt);
+
+        if (isPlaying) {
+          elapsed += dt;
+          if (elapsed >= LOOP_DURATION) {
+            elapsed = 0;
+            streamParticles = [];
+            lightningBolts = [];
+          }
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        const loopFadeOut = 1 - easeInOutCubic(clamp((elapsed - 28.8) / 1.2, 0, 1));
+
+        // Update and draw electric lightning bolts + flash pulse
+        updateAndRenderLightning(dt);
+
+        // Ambient particles
+        if (showParticles) {
+          ambientParticles.forEach((p) => {
+            if (isPlaying) {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.phase += dt * 1.8;
+              if (p.x < -10) p.x = width + 10;
+              if (p.x > width + 10) p.x = -10;
+              if (p.y < -10) p.y = height + 10;
+            }
+            const twinkle = 0.65 + 0.35 * Math.sin(p.phase);
+            ctx.save();
+            ctx.globalAlpha = p.alpha * twinkle;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+
+        // Spawn dissolving particles drifting from '2026' into arrow streams throughout the 30s cycle
+        if (isPlaying && showParticles && elapsed >= 1.1 && elapsed <= 28.5) {
+          const spawnCount = elapsed < 3.2 ? 3 : 1;
+          for (let i = 0; i < spawnCount; i++) {
+            if (streamParticles.length < 115) {
+              spawnStreamParticle(elapsed < 2.8);
+            }
+          }
+        }
+
+        if (showParticles) {
+          for (let i = streamParticles.length - 1; i >= 0; i--) {
+            const p = streamParticles[i];
+            if (isPlaying) p.t += dt * p.speed;
+            if (p.t >= 1) {
+              streamParticles.splice(i, 1);
+              continue;
+            }
+            const u = p.t;
+            const px = lerp(p.x, arrowTipCanvas.x, easeInOutCubic(u));
+            const py = lerp(p.y, arrowTipCanvas.y, easeOutCubic(u)) + Math.sin(u * Math.PI) * p.curveAmp;
+
+            ctx.save();
+            ctx.globalAlpha = Math.sin(u * Math.PI) * 0.92 * loopFadeOut;
+            ctx.fillStyle = p.color;
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 9;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size * (1 - u * 0.35), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        updateScene(elapsed);
+        requestAnimationFrame(render);
+      }
+
+      // Controls Handlers
+      btnReplay.addEventListener('click', () => {
+        elapsed = 0;
+        streamParticles = [];
+        lightningBolts = [];
+        flashAlpha = 0;
+        nextBoltTimer = 0.55;
+        isPlaying = true;
+        iconPause.classList.remove('hidden');
+        iconPlay.classList.add('hidden');
+        labelPlayPause.textContent = 'Pause';
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        iconPause.classList.toggle('hidden', !isPlaying);
+        iconPlay.classList.toggle('hidden', isPlaying);
+        labelPlayPause.textContent = isPlaying ? 'Pause' : 'Play';
+      });
+
+      btnParticles.addEventListener('click', () => {
+        showParticles = !showParticles;
+        btnParticles.classList.toggle('active', showParticles);
+      });
+
+      window.addEventListener('resize', () => {
+        resize();
+        initAmbientParticles();
+      });
+
+      window.addEventListener('load', () => {
+        resize();
+        initAmbientParticles();
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
+</body>
+</html>
